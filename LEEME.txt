@@ -1,0 +1,17 @@
+SYNC PARLANTES - proyecto Android (Java)
+
+COMO COMPILAR E INSTALAR
+1. Instala Android Studio (developer.android.com/studio).
+2. File > Open > selecciona la carpeta SyncParlantes. Espera a que sincronice Gradle
+   (si pide actualizar el plugin de Android Gradle, acepta).
+3. En el Xiaomi 17T: Ajustes > Acerca del teléfono > toca varias veces "Versión de
+   HyperOS" para activar opciones de desarrollador, y activa "Depuración USB".
+4. Conecta el teléfono por USB, acepta la autorización y pulsa Run (triángulo verde).
+   Para un APK suelto: Build > Build APK(s), queda en app/build/outputs/apk/debug/.
+
+USO
+1. Desactiva la salida de audio dual de HyperOS: deja el sistema con UN parlante principal
+   (idealmente el MAS LENTO, probablemente el JBL), pero con ambos parlantes conectados.
+2. Abre la app, elige en la lista el OTRO parlante (el que recibira la copia con retardo).
+3. Toca Iniciar y acepta el permiso de captura.
+4. Reproduce musica y ajusta el retardo hasta que suenen alineados. Se guarda por parlante.
