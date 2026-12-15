@@ -10,6 +10,8 @@ import android.media.AudioManager;
 import android.media.projection.MediaProjectionManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -29,6 +31,18 @@ public class MainActivity extends Activity {
     private TextView txtDelay, txtStatus;
     private final List<AudioDeviceInfo> devices = new ArrayList<>();
     private SharedPreferences prefs;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private final Runnable poll = new Runnable() {
+        @Override public void run() {
+            if (!CaptureService.state.equals("Detenido")) {
+                String e = CaptureService.lastError.isEmpty() ? "" : "\nError: " + CaptureService.lastError;
+                txtStatus.setText("Estado: " + CaptureService.state
+                        + "\nBytes capturados: " + CaptureService.totalBytes
+                        + "\nNivel pico: " + CaptureService.peak + " / 32767" + e);
+            }
+            ui.postDelayed(this, 500);
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,8 +57,10 @@ public class MainActivity extends Activity {
 
         findViewById(R.id.btnRefresh).setOnClickListener(v -> refreshDevices());
         findViewById(R.id.btnStart).setOnClickListener(v -> onStartClicked());
+        findViewById(R.id.btnTest).setOnClickListener(v -> playTestTone());
         findViewById(R.id.btnStop).setOnClickListener(v -> {
             stopService(new Intent(this, CaptureService.class));
+            CaptureService.state = "Detenido";
             txtStatus.setText("Detenido");
         });
         findViewById(R.id.btnMinus).setOnClickListener(v -> seek.setProgress(seek.getProgress() - 5));
@@ -75,6 +91,40 @@ public class MainActivity extends Activity {
 
         requestNeededPermissions();
         refreshDevices();
+    }
+
+    @Override protected void onResume() { super.onResume(); ui.post(poll); }
+    @Override protected void onPause() { super.onPause(); ui.removeCallbacks(poll); }
+
+    /** Reproduce un tono de 1 s solo en el parlante elegido, sin captura (prueba de ruteo). */
+    private void playTestTone() {
+        int pos = spinner.getSelectedItemPosition();
+        if (pos < 0 || pos >= devices.size()) {
+            txtStatus.setText("Elige un parlante primero");
+            return;
+        }
+        final AudioDeviceInfo target = devices.get(pos);
+        txtStatus.setText("Tono de prueba hacia " + target.getProductName());
+        new Thread(() -> {
+            try {
+                int rate = CaptureService.SAMPLE_RATE;
+                byte[] buf = new byte[rate * 4]; // 1 s estéreo 16 bits
+                for (int i = 0; i < rate; i++) {
+                    short v = (short) (Math.sin(2 * Math.PI * 440 * i / rate) * 12000);
+                    buf[i * 4] = (byte) (v & 0xff);
+                    buf[i * 4 + 1] = (byte) ((v >> 8) & 0xff);
+                    buf[i * 4 + 2] = buf[i * 4];
+                    buf[i * 4 + 3] = buf[i * 4 + 1];
+                }
+                SpeakerOutput out = new SpeakerOutput(target, rate);
+                out.start();
+                out.write(buf, buf.length);
+                Thread.sleep(1500);
+                out.stop();
+            } catch (Throwable t) {
+                runOnUiThread(() -> txtStatus.setText("Error en tono: " + t));
+            }
+        }).start();
     }
 
     private String currentDeviceKey() {

@@ -41,7 +41,7 @@
         android:id="@+id/seekDelay"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:max="800" />
+        android:max="500" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -64,10 +64,16 @@
     </LinearLayout>
 
     <Button
+        android:id="@+id/btnTest"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Probar parlante (tono 1 s)" />
+
+    <Button
         android:id="@+id/btnStart"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
         android:text="Iniciar" />
 
     <Button
