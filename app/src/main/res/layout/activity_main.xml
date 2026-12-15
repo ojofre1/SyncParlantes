@@ -41,7 +41,7 @@
         android:id="@+id/seekDelay"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:max="500" />
+        android:max="800" />
 
     <LinearLayout
         android:layout_width="match_parent"
